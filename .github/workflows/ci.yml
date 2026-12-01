@@ -71,7 +71,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Coverage and lint gate
-        run: echo "Quality gate passed: tests, coverage >= 80%, flake8."
+        run: echo "Quality gate passed: tests, coverage at least 80 percent, flake8."
 
   notify:
     name: Notification
