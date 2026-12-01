@@ -77,4 +77,23 @@ flake8 kaspi_pay tests
 
 ## Pipeline нәтижелері
 
-Нәтиже сілтемелері CI аяқталғаннан кейін осы бөлімге жазылады.
+Жергілікті pytest: 14 тест өтті, coverage 100% (талап 80%).
+
+| Күй | Не болды | Сілтеме |
+|---|---|---|
+| Workflow қатесі | `ci.yml` ішіндегі қос нүкте YAML деп қабылданды, job басталмады | https://github.com/ansatkerimbek05/kaspi-pay/actions/runs/46640833487 |
+| Әдейі тест қатесі | `test_total_with_commission` 1000 күтті, функция 1020 қайтарды. Build және flake8 жасыл, Test қызыл, Quality Gate skipped | https://github.com/ansatkerimbek05/kaspi-pay/actions/runs/46641542388 |
+| Түзетуден кейін | Build, Test, Static Analysis, Quality Gate, Notification жасыл. Artifact `test-report` | https://github.com/ansatkerimbek05/kaspi-pay/actions/runs/46641749130 |
+
+Қате логтан:
+
+```text
+AssertionError: assert Decimal('1020.00') == Decimal('1000.00')
+FAILED tests/test_payment.py::test_total_with_commission
+```
+
+Түзету: күтілетін мән `Decimal("1020.00")` болды, себебі 1000 ₸ төлемге 2% комиссия қосылады.
+
+Artifact: сәтті run бетіндегі `test-report` (`report.xml`, `coverage.xml`).
+
+Static analysis үшін SonarCloud токені жоқ, сондықтан flake8 қолданылды.
