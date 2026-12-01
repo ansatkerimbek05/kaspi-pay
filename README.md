@@ -1,0 +1,2 @@
+# kaspi-pay
+kaspi
