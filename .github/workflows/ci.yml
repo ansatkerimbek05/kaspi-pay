@@ -74,4 +74,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Pipeline summary
-        run: echo "build=${{ needs.build.result }} test=${{ needs.test.result }} lint=${{ needs.static-analysis.result }} gate=${{ needs.quality-gate.result }}"
+        run: |
+          echo "build=${{ needs.build.result }} test=${{ needs.test.result }} lint=${{ needs.static-analysis.result }} gate=${{ needs.quality-gate.result }}"
+          case "${{ needs.quality-gate.result }}" in
+            success) echo "Pipeline succeeded." ;;
+            *) echo "Pipeline failed. GitHub notifies the commit author." ; exit 1 ;;
+          esac

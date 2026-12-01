@@ -52,8 +52,7 @@ def test_calculate_commission(amount, expected):
 
 
 def test_total_with_commission():
-    # Әдейі қате: комиссиясыз сумма. Pipeline қызыл болуын көрсету үшін.
-    assert total_with_commission(1000) == Decimal("1000.00")
+    assert total_with_commission(1000) == Decimal("1020.00")
 
 
 def test_format_kzt():
