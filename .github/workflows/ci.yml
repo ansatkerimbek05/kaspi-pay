@@ -1,0 +1,98 @@
+name: Kaspi Pay CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Build (compile check)
+        run: python -m compileall -q kaspi_pay tests
+
+  test:
+    name: Test
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Unit tests and coverage
+        run: >
+          pytest
+          --cov=kaspi_pay
+          --cov-report=xml
+          --cov-report=term-missing
+          --cov-fail-under=80
+          --junitxml=report.xml
+      - name: Save test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: |
+            report.xml
+            coverage.xml
+
+  static-analysis:
+    name: Static Analysis
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: flake8
+        run: flake8 kaspi_pay tests
+
+  quality-gate:
+    name: Quality Gate
+    needs: [test, static-analysis]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Coverage and lint gate
+        run: echo "Quality gate passed: tests, coverage >= 80%, flake8."
+
+  notify:
+    name: Notification
+    needs: [build, test, static-analysis, quality-gate]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pipeline summary
+        run: |
+          {
+            echo "### Kaspi Pay CI/CD"
+            echo ""
+            echo "| Stage | Result |"
+            echo "|---|---|"
+            echo "| Build | ${{ needs.build.result }} |"
+            echo "| Test | ${{ needs.test.result }} |"
+            echo "| Static Analysis | ${{ needs.static-analysis.result }} |"
+            echo "| Quality Gate | ${{ needs.quality-gate.result }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ needs.quality-gate.result }}" != "success" ]; then
+            echo "Pipeline failed. GitHub notifies the commit author."
+            exit 1
+          fi
+          echo "Pipeline succeeded."
